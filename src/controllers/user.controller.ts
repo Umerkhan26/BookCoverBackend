@@ -33,27 +33,36 @@ export const register = async (req: Request, res: Response) => {
 //     res.status(error.statusCode || 400).json({ message: error.message || 'Failed to verify email' });
 //   }
 // };
+import dotenv from 'dotenv';
+
+// Load environment variables
+dotenv.config();
 
 export const verifyEmail = async (req: Request, res: Response): Promise<any> => {
   try {
     const { token } = req.query;
-    console.log("request recived from frontend", req.query)
+    console.log("request received from frontend", req.query);
 
+    // If no token is provided
     if (!token) {
-      return res.redirect(`http://localhost:5173/register?status=failed&message=Token is required`);
+      return res.redirect(`${process.env.FRONT_END_URL}/register?status=failed&message=Token is required`);
     }
 
     const user = await verifyUserEmail(token as string);
 
     console.log("User Verified:", user);
 
-    return res.redirect(`http://localhost:5173/register?status=success`);
+    // Redirect to homepage
+    return res.redirect(`${process.env.FRONT_END_URL}/?status=success&message=Email verified successfully`);
+
   } catch (error: any) {
     console.error("Verification Error:", error.message);
 
-    return res.redirect(`http://localhost:5173/register?status=failed&message=${encodeURIComponent(error.message)}`);
+    // Redirect to registration page with failure message
+    return res.redirect(`${process.env.FRONT_END_URL}/register?status=failed&message=${encodeURIComponent(error.message)}`);
   }
 };
+
 
 
 export const login = async (req: Request, res: Response) => {

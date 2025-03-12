@@ -1,7 +1,10 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { IUser } from "./user.model";
 
 export interface IOrder extends Document {
-  user: mongoose.Types.ObjectId;
+  // user: mongoose.Types.ObjectId;
+
+  user: IUser | mongoose.Types.ObjectId; // Allow user to be either a full IUser or ObjectId
   package: mongoose.Types.ObjectId;
   addOns: mongoose.Types.ObjectId[];
   totalPrice: number;

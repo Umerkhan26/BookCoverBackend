@@ -11,7 +11,7 @@ export const sendVerificationEmail = async (email: string, token: string) => {
       },
     });
 
-    const verificationLink = `http://localhost:3000/api/verify-email?token=${token}`;
+    const verificationLink = `${process.env.FRONT_END_URL}/api/verify-email?token=${token}`;
 
     const mailOptions = {
       from: process.env.EMAIL_USER,

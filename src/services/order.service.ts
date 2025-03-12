@@ -178,10 +178,13 @@ export const getAllOrdersService = async (): Promise<IOrder[]> => {
     const ordersWithUsers = await Promise.all(
       orders.map(async (order) => {
         // Manually find the user using the userId (which is a string)
-        const user = await User.findOne({ userId: order.user });  // userId in Order model is a string
+        const user = await User.findOne({ userId: order.user });  // Use userId as string for query
+
+        // If user is found, add the user details to the order object
         if (user) {
-          order.user = user.id;  // Assign the full user document to the user field
+          order.user = user;  // Assign the full user document to the user field
         }
+
         return order;
       })
     );
@@ -191,7 +194,7 @@ export const getAllOrdersService = async (): Promise<IOrder[]> => {
       throw createErrorResponse("No orders found", 404);
     }
 
-    return ordersWithUsers; // Returns the orders with full user data
+    return ordersWithUsers; // Returns the orders with full user data populated
   } catch (error) {
     throw createErrorResponse("Error fetching all orders", 500);
   }
