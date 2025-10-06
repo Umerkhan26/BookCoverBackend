@@ -33,13 +33,13 @@ export const sendPasswordResetEmail = async (email: string, otp: string) => {
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
     },
   });
 
   const mailOptions = {
-    from: process.env.SMTP_USER,
+    from: process.env.EMAIL_USER,
     to: email,
     subject: 'Your Password Reset OTP',
     html: `
