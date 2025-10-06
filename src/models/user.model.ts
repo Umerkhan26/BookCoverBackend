@@ -12,6 +12,10 @@ export interface IUser extends Document {
   verificationToken?: string;
   verificationTokenExpiry?: Date;
   isVerified: boolean;
+  resetPasswordOTP?: string;
+resetPasswordExpiry?: Date;
+otpVerified?: boolean;
+
   isBlocked: boolean; 
   status: 'active' | 'inactive';  // ✅ Add status field
 }
@@ -52,6 +56,8 @@ const userSchema: Schema<IUser> = new Schema(
     verificationTokenExpiry: {
       type: Date,
     },
+    otpVerified: { type: Boolean, default: false },
+
     isVerified: {
       type: Boolean,
       default: false,
@@ -60,6 +66,9 @@ const userSchema: Schema<IUser> = new Schema(
       type: Boolean,
       default: false,
     },
+    resetPasswordOTP: { type: String },
+resetPasswordExpiry: { type: Date },
+
     status: {
       type: String,
       enum: ['active', 'inactive'], // ✅ Define valid status values

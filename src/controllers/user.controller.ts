@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { registerUser, verifyUserEmail, loginUser, getAllUsers, updateUserStatusService,deleteUserService  } from '../services/user.service';
+import { registerUser, verifyUserEmail, loginUser, getAllUsers, updateUserStatusService,deleteUserService, forgotPasswordService, verifyOtpService, resetPasswordService  } from '../services/user.service';
 import User,{ IUser } from '../models/user.model';
 import { AuthRequest } from '../types/AuthRequest.types';
 
@@ -132,5 +132,36 @@ export const deleteUser = async (req: AuthRequest, res: Response):Promise<any> =
     return res.status(200).json({ message: 'User deleted successfully' });
   } catch (error:any) {
     return res.status(500).json({ message: 'Internal Server Error', error: error.message });
+  }
+};
+
+
+export const forgotPassword = async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+    const response = await forgotPasswordService(email);
+    res.status(200).json(response);
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({ message: error.message });
+  }
+};
+
+export const verifyOtp = async (req: Request, res: Response) => {
+  try {
+    const { email, otp } = req.body;
+    const response = await verifyOtpService(email, otp);
+    res.status(200).json(response);
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({ message: error.message });
+  }
+};
+
+export const resetPassword = async (req: Request, res: Response) => {
+  try {
+    const { email, newPassword } = req.body;
+    const response = await resetPasswordService(email, newPassword);
+    res.status(200).json(response);
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({ message: error.message });
   }
 };
