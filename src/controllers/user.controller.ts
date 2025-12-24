@@ -3,7 +3,7 @@ import { registerUser, verifyUserEmail, loginUser, getAllUsers, updateUserStatus
 import User, { IUser } from '../models/user.model';
 import { AuthRequest } from '../types/AuthRequest.types';
 
-export const register = async (req: Request, res: Response) => {
+export const register = async (req: Request, res: Response): Promise<any> => {
   try {
     const userData = req.body;
 
@@ -64,7 +64,7 @@ dotenv.config();
 export const verifyEmail = async (
   req: Request,
   res: Response
-): Promise<Response> => {
+): Promise<any> => {
   try {
     const { email, otp } = req.body;
 
