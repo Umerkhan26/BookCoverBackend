@@ -1,7 +1,10 @@
 import nodemailer from 'nodemailer';
 
 // Utility to send verification email
-export const sendVerificationEmail = async (email: string, token: string) => {
+export const sendVerificationEmail = async (
+  email: string,
+  otp: string
+) => {
   try {
     const transporter = nodemailer.createTransport({
       service: 'gmail',
@@ -11,22 +14,21 @@ export const sendVerificationEmail = async (email: string, token: string) => {
       },
     });
 
-    const verificationLink = `${process.env.FRONT_END_URL}/verify-email?token=${token}`;
-
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: `"Lumeart Studio" <${process.env.EMAIL_USER}>`,
       to: email,
-      subject: 'Email Verification',
-      text: `Click on the link to verify your email: ${verificationLink}`,
+      subject: 'Email Verification Code',
+      text: `Your email verification code is: ${otp}. 
+This code will expire in 10 minutes.`,
     };
 
-    // Send the email
     await transporter.sendMail(mailOptions);
   } catch (error: any) {
     console.error('Error sending verification email:', error.message);
-    throw new Error('Error sending verification email');
+    throw new Error('Failed to send verification email');
   }
 };
+
 
 
 export const sendPasswordResetEmail = async (email: string, otp: string) => {
