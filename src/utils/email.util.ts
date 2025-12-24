@@ -11,7 +11,7 @@ export const sendVerificationEmail = async (email: string, token: string) => {
       },
     });
 
-    const verificationLink = `${process.env.FRONT_END_URL}/api/verify-email?token=${token}`;
+    const verificationLink = `${process.env.FRONT_END_URL}/verify-email?token=${token}`;
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
@@ -22,7 +22,7 @@ export const sendVerificationEmail = async (email: string, token: string) => {
 
     // Send the email
     await transporter.sendMail(mailOptions);
-  } catch (error:any) {
+  } catch (error: any) {
     console.error('Error sending verification email:', error.message);
     throw new Error('Error sending verification email');
   }
