@@ -1,8 +1,8 @@
 import { Request } from 'express';
+import { IUser } from '../models/user.model';
 
 export interface AuthRequest extends Request {
-  user?: {
-    userId: string;
-    role: string;
+  user?: IUser & {
+    _id: any;
   };
 }

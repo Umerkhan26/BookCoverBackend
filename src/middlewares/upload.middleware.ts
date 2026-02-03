@@ -13,7 +13,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Configure Multer Storage
+// Configure Multer Storage (default)
 const storage = new CloudinaryStorage({
   cloudinary,
   params: async (req: Request, file: Express.Multer.File) => ({
@@ -28,5 +28,18 @@ const upload = multer({ storage });
 
 // Middleware function to handle file uploads
 export const uploadMiddleware = upload.array("comparableCovers", 4); // Allows up to 4 images
+
+// Blog image upload (single)
+const blogStorage = new CloudinaryStorage({
+  cloudinary,
+  params: async (req: Request, file: Express.Multer.File) => ({
+    folder: "blog_images",
+    // keep original extension when possible
+    public_id: `${Date.now()}-${file.originalname.split(".")[0]}`,
+  }),
+});
+
+const blogUpload = multer({ storage: blogStorage });
+export const uploadBlogImageMiddleware = blogUpload.single("image");
 
 export default uploadMiddleware;
