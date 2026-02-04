@@ -1,67 +1,94 @@
 import { Request, Response } from 'express';
-import { registerUser, verifyUserEmail, loginUser, getAllUsers, updateUserStatusService,deleteUserService, forgotPasswordService, verifyOtpService, resetPasswordService  } from '../services/user.service';
-import User,{ IUser } from '../models/user.model';
+import { registerUser, verifyUserEmail, loginUser, getAllUsers, updateUserStatusService, deleteUserService, forgotPasswordService, verifyOtpService, resetPasswordService } from '../services/user.service';
+import User, { IUser } from '../models/user.model';
 import { AuthRequest } from '../types/AuthRequest.types';
 
-export const register = async (req: Request, res: Response) => {
+export const register = async (req: Request, res: Response): Promise<any> => {
   try {
     const userData = req.body;
+
     const user = await registerUser(userData);
-    
-    res.status(201).json({
-      message: 'Registration successful! Please check your email to verify your account.',
-      user,
+
+    return res.status(201).json({
+      success: true,
+      message: 'Registration successful. OTP has been sent to your email for verification.',
+      data: {
+        userId: user.userId,
+        email: user.email,
+        role: user.role,
+        isVerified: user.isVerified,
+      },
     });
   } catch (error: any) {
-    res.status(error.statusCode || 500).json({ message: error.message || 'Error registering user' });
+    console.error('Register Error:', error);
+
+    // Custom handled errors (your ErrorHandler)
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    // Mongoose validation errors
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid input data',
+        errors: Object.values(error.errors).map((err: any) => err.message),
+      });
+    }
+
+    // Duplicate email (MongoDB unique index)
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: 'Email already exists',
+      });
+    }
+
+    // Fallback
+    return res.status(500).json({
+      success: false,
+      message: 'Something went wrong during registration',
+    });
   }
 };
 
-// export const verifyEmail = async (req: Request, res: Response):Promise<any> => {
-//   try {
-//     const { token } = req.query;
-    
-//     if (!token) {
-//       return res.status(400).json({ message: 'Token is required' });
-//     }
-    
-//     const user = await verifyUserEmail(token as string); 
-//     console.log("Token:", user);
 
-//     res.status(200).json({ message: 'Email verified successfully!', user });
-//   } catch (error: any) {
-//     res.status(error.statusCode || 400).json({ message: error.message || 'Failed to verify email' });
-//   }
-// };
 import dotenv from 'dotenv';
 
 // Load environment variables
 dotenv.config();
 
-export const verifyEmail = async (req: Request, res: Response): Promise<any> => {
+export const verifyEmail = async (
+  req: Request,
+  res: Response
+): Promise<any> => {
   try {
-    const { token } = req.query;
-    console.log("request received from frontend", req.query);
+    const { email, otp } = req.body;
 
-    // If no token is provided
-    if (!token) {
-      return res.redirect(`${process.env.FRONT_END_URL}/register?status=failed&message=Token is required`);
+    if (!email || !otp) {
+      return res.status(400).json({
+        message: 'Email and OTP are required',
+      });
     }
 
-    const user = await verifyUserEmail(token as string);
+    const user = await verifyUserEmail(email, otp);
 
-    console.log("User Verified:", user);
-
-    // Redirect to homepage
-    return res.redirect(`${process.env.FRONT_END_URL}/?status=success&message=Email verified successfully`);
-
+    return res.status(200).json({
+      message: 'Email verified successfully',
+      user,
+    });
   } catch (error: any) {
-    console.error("Verification Error:", error.message);
+    console.error('Verification Error:', error.message);
 
-    // Redirect to registration page with failure message
-    return res.redirect(`${process.env.FRONT_END_URL}/register?status=failed&message=${encodeURIComponent(error.message)}`);
+    return res.status(error.statusCode || 500).json({
+      message: error.message || 'Email verification failed',
+    });
   }
 };
+
 
 
 
@@ -90,13 +117,13 @@ export const getUsers = async (req: Request, res: Response) => {
 
 export const updateUserStatus = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    if (!req.user || req.user.role !== 'admin') {  
+    if (!req.user || req.user.role !== 'admin') {
       res.status(403).json({ message: 'Access denied. Only admins are allowed' });
       return;
     }
 
     const { userId } = req.params;
-    const { status } = req.body; 
+    const { status } = req.body;
     console.log("Request received:", req.params, req.body);
 
     const user = await User.findOne({ userId });
@@ -106,20 +133,20 @@ export const updateUserStatus = async (req: AuthRequest, res: Response): Promise
       return;
     }
 
-    user.status = status; 
+    user.status = status;
     await user.save();
 
     res.status(200).json({ message: 'User status updated successfully', user });
-  } catch (error:any) {
+  } catch (error: any) {
     res.status(500).json({ message: 'Internal server error', error: error.message });
   }
 };
 
-export const deleteUser = async (req: AuthRequest, res: Response):Promise<any> => {
+export const deleteUser = async (req: AuthRequest, res: Response): Promise<any> => {
   try {
     const { userId } = req.params;
 
-    if (!req.user || req.user.role !== 'admin') {  
+    if (!req.user || req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Access denied. Only admins can delete users.' });
     }
 
@@ -130,7 +157,7 @@ export const deleteUser = async (req: AuthRequest, res: Response):Promise<any> =
     }
 
     return res.status(200).json({ message: 'User deleted successfully' });
-  } catch (error:any) {
+  } catch (error: any) {
     return res.status(500).json({ message: 'Internal Server Error', error: error.message });
   }
 };

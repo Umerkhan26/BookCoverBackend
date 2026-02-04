@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 
 import crypto from 'crypto';
 import { sendPasswordResetEmail } from '../utils/email.util';
+import { generateOTP } from '../utils/generateOtp';
 export const registerUser = async (userData: Partial<IUser>) => {
   const { firstName, lastName, email, password, role } = userData;
 
@@ -15,48 +16,55 @@ export const registerUser = async (userData: Partial<IUser>) => {
     throw new ErrorHandler(400, 'Email already in use');
   }
 
-  const verificationToken = jwt.sign(
-    { email },
-    process.env.JWT_SECRET as string,
-    { expiresIn: '30m' }
-  );
+  // ✅ Generate 4-digit OTP
+  const otp = generateOTP();
 
   const user = new User({
     userId: new mongoose.Types.ObjectId().toHexString(),
     firstName,
     lastName,
     email,
-    password, 
+    password,
     role,
-    verificationToken,
-    verificationTokenExpiry: new Date(Date.now() + 30 * 60 * 1000), // Set expiry to 30 min
+
+    // ✅ Store OTP instead of token
+    verificationToken: otp,
+    verificationTokenExpiry: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+    isVerified: false,
   });
 
   await user.save();
 
-  await sendVerificationEmail(user.email, verificationToken);
+  // ✅ Send OTP via email
+  await sendVerificationEmail(user.email, otp);
 
   return user;
 };
 
-export const verifyUserEmail = async (token: string): Promise<IUser> => {
+export const verifyUserEmail = async (
+  email: string,
+  otp: string
+): Promise<IUser> => {
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as jwt.JwtPayload;
-    console.log('Received token:', decoded); 
-
+    // 🔍 Find user with matching email + OTP
     const user = await User.findOne({
-      email: decoded.email,
-      verificationToken: token,
+      email,
+      verificationToken: otp,
     });
 
     if (!user) {
-      throw new ErrorHandler(404, 'User not found or invalid token');
+      throw new ErrorHandler(404, 'Invalid OTP or user not found');
     }
 
-    if (user.verificationTokenExpiry! < new Date()) {
-      throw new ErrorHandler(400, 'Verification token has expired');
+    // ⏰ Check OTP expiry
+    if (
+      !user.verificationTokenExpiry ||
+      user.verificationTokenExpiry < new Date()
+    ) {
+      throw new ErrorHandler(400, 'OTP has expired');
     }
 
+    // ✅ Mark user as verified
     user.isVerified = true;
     user.verificationToken = '';
     user.verificationTokenExpiry = undefined;
@@ -65,15 +73,7 @@ export const verifyUserEmail = async (token: string): Promise<IUser> => {
 
     return user;
   } catch (error: any) {
-        console.error('Error:', error);
-
-    if (error instanceof jwt.JsonWebTokenError) {
-      throw new ErrorHandler(400, 'Invalid token format');
-    }
-
-    if (error instanceof jwt.TokenExpiredError) {
-      throw new ErrorHandler(400, 'Token has expired');
-    }
+    console.error('Error verifying email OTP:', error);
 
     if (error instanceof ErrorHandler) {
       throw error;
@@ -82,6 +82,7 @@ export const verifyUserEmail = async (token: string): Promise<IUser> => {
     throw new ErrorHandler(500, 'Failed to verify email');
   }
 };
+
 export const loginUser = async (email: string, password: string) => {
   const user = await User.findOne({ email });
 
@@ -123,7 +124,7 @@ export const loginUser = async (email: string, password: string) => {
 
 export const getAllUsers = async () => {
   try {
-    const users = await User.find({}, "-password"); 
+    const users = await User.find({}, "-password");
     return users;
   } catch (error) {
     throw new Error("Error fetching users");
