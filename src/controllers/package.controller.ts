@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { getPackagesByPageService, createPackageService } from "../services/package.service";
+import { getStringParam } from "../utils/params.util";
 
 
 export const getPackagesByPage = async (req: Request, res: Response): Promise<void> => {
