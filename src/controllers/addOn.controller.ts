@@ -44,7 +44,8 @@ export const getAddOnsByPage = async (req: Request, res: Response): Promise<void
       return;
     }
 
-    const addOns = await getAddOnsByPageService(page);
+    const pageParam: string = Array.isArray(page) ? (page[0] as string) : (page as string);
+    const addOns = await getAddOnsByPageService(pageParam);
     res.status(200).json({ message: "Add-ons fetched successfully", addOns });
   } catch (error) {
     res.status(500).json({ message: "Error fetching add-ons", error: (error as Error).message });
@@ -60,7 +61,8 @@ export const getAddOnsByPackage = async (req: Request, res: Response): Promise<v
       return;
     }
 
-    const addOns = await getAddOnsByPackageService(packageId);
+    const packageIdParam: string = Array.isArray(packageId) ? (packageId[0] as string) : (packageId as string);
+    const addOns = await getAddOnsByPackageService(packageIdParam);
     res.status(200).json({ message: "Add-ons fetched successfully", addOns });
   } catch (error) {
     res.status(500).json({ message: "Error fetching add-ons by package", error: (error as Error).message });
@@ -80,7 +82,8 @@ export const getAddOns = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const addOns = await getAddOnsByPackageId(packageId);
+    const packageIdParam: string = Array.isArray(packageId) ? (packageId[0] as string) : (packageId as string);
+    const addOns = await getAddOnsByPackageId(packageIdParam);
 
     if (addOns.length === 0) {
       res.status(404).json({ message: "No add-ons found for this package" });
