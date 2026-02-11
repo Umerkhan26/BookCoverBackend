@@ -4,9 +4,9 @@ import { getPackagesByPageService, createPackageService } from "../services/pack
 
 export const getPackagesByPage = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { page } = req.params;  // Change from req.query to req.params
+    const page = getStringParam(req.params.page);  // Change from req.query to req.params
 
-    if (!page || typeof page !== "string") {
+    if (!page) {
       res.status(400).json({ message: "Invalid or missing 'page' parameter" });
       return;
     }

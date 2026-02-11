@@ -88,6 +88,7 @@ import { AddOn, IAddOn } from "../models/addOn.model";
 import { createOrder, getAllOrdersService } from "../services/order.service"; // Import the service function
 import { ErrorResponse, createErrorResponse } from "../utils/errorResponse"; // Optional: Custom error handling
 import { getOrdersByUserIdService } from "../services/order.service"; // Import the service function
+import { getStringParam } from "../utils/params.util";
 
 /**
  * Handles the creation of a new order.
@@ -174,7 +175,7 @@ export const handleCreateOrder = async (req: Request, res: Response): Promise<vo
  */
 export const handleGetOrdersByUserId = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { userId } = req.params;  // Get userId from URL params
+    const userId = getStringParam(req.params.userId);  // Get userId from URL params
 
     // Call the service to fetch orders for the given userId
     const orders = await getOrdersByUserIdService(userId);

@@ -16,6 +16,7 @@ import {
   deleteCategory,
 } from '../services/blog.service';
 import { AuthRequest } from '../types/AuthRequest.types';
+import { getStringParam } from '../utils/params.util';
 
 // Create a new blog post
 export const createPost = async (req: AuthRequest, res: Response): Promise<void> => {
@@ -120,9 +121,8 @@ export const getAllPosts = async (req: Request, res: Response): Promise<void> =>
 // Get blog post by ID
 export const getPostById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const idParam: string = Array.isArray(id) ? (id[0] as string) : (id as string);
-    const post = await getBlogPostById(idParam);
+    const id = getStringParam(req.params.id);
+    const post = await getBlogPostById(id);
 
     if (!post) {
       res.status(404).json({ message: 'Blog post not found' });
@@ -143,9 +143,8 @@ export const getPostById = async (req: Request, res: Response): Promise<void> =>
 // Get blog post by slug (public endpoint)
 export const getPostBySlug = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { slug } = req.params;
-    const slugParam: string = Array.isArray(slug) ? (slug[0] as string) : (slug as string);
-    const post = await getBlogPostBySlug(slugParam);
+    const slug = getStringParam(req.params.slug);
+    const post = await getBlogPostBySlug(slug);
 
     if (!post) {
       res.status(404).json({ message: 'Blog post not found' });
@@ -169,9 +168,8 @@ export const getPostBySlug = async (req: Request, res: Response): Promise<void> 
 // Update blog post
 export const updatePost = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const idParam: string = Array.isArray(id) ? (id[0] as string) : (id as string);
-    const post = await getBlogPostById(idParam);
+    const id = getStringParam(req.params.id);
+    const post = await getBlogPostById(id);
 
     if (!post) {
       res.status(404).json({ message: 'Blog post not found' });
@@ -192,7 +190,7 @@ export const updatePost = async (req: AuthRequest, res: Response): Promise<void>
       tags,
     } = req.body;
 
-    const updatedPost = await updateBlogPost(idParam, {
+    const updatedPost = await updateBlogPost(id, {
       title,
       slug,
       status,
@@ -218,8 +216,7 @@ export const updatePost = async (req: AuthRequest, res: Response): Promise<void>
 // Update only content blocks (for drag-and-drop)
 export const updatePostContent = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const idParam: string = Array.isArray(id) ? (id[0] as string) : (id as string);
+    const id = getStringParam(req.params.id);
     const { content } = req.body;
 
     if (!content || !Array.isArray(content)) {
@@ -227,7 +224,7 @@ export const updatePostContent = async (req: AuthRequest, res: Response): Promis
       return;
     }
 
-    const post = await getBlogPostById(idParam);
+    const post = await getBlogPostById(id);
 
     if (!post) {
       res.status(404).json({ message: 'Blog post not found' });
@@ -236,7 +233,7 @@ export const updatePostContent = async (req: AuthRequest, res: Response): Promis
 
     // Public mode for now: no auth/role checks
 
-    const updatedPost = await updateBlogPostContent(idParam, content);
+    const updatedPost = await updateBlogPostContent(id, content);
 
     res.status(200).json({
       message: 'Blog post content updated successfully',
@@ -252,9 +249,8 @@ export const updatePostContent = async (req: AuthRequest, res: Response): Promis
 // Delete blog post
 export const deletePost = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const idParam: string = Array.isArray(id) ? (id[0] as string) : (id as string);
-    const post = await getBlogPostById(idParam);
+    const id = getStringParam(req.params.id);
+    const post = await getBlogPostById(id);
 
     if (!post) {
       res.status(404).json({ message: 'Blog post not found' });
@@ -263,7 +259,7 @@ export const deletePost = async (req: AuthRequest, res: Response): Promise<void>
 
     // Public mode for now: no auth/role checks
 
-    const deleted = await deleteBlogPost(idParam);
+    const deleted = await deleteBlogPost(id);
 
     if (!deleted) {
       res.status(404).json({ message: 'Blog post not found' });
@@ -283,8 +279,7 @@ export const deletePost = async (req: AuthRequest, res: Response): Promise<void>
 // Publish/Unpublish blog post
 export const publishPost = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const idParam: string = Array.isArray(id) ? (id[0] as string) : (id as string);
+    const id = getStringParam(req.params.id);
     const { status } = req.body;
 
     if (!status || !['draft', 'published', 'archived'].includes(status)) {
@@ -292,7 +287,7 @@ export const publishPost = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    const post = await getBlogPostById(idParam);
+    const post = await getBlogPostById(id);
 
     if (!post) {
       res.status(404).json({ message: 'Blog post not found' });
@@ -301,7 +296,7 @@ export const publishPost = async (req: AuthRequest, res: Response): Promise<void
 
     // Public mode for now: no auth/role checks
 
-    const updatedPost = await togglePublishStatus(idParam, status);
+    const updatedPost = await togglePublishStatus(id, status);
 
     res.status(200).json({
       message: `Blog post ${status === 'published' ? 'published' : 'unpublished'} successfully`,
@@ -354,9 +349,8 @@ export const getAllCategories = async (req: Request, res: Response): Promise<voi
 
 export const getCategoryByIdController = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const idParam: string = Array.isArray(id) ? (id[0] as string) : (id as string);
-    const category = await getCategoryById(idParam);
+    const id = getStringParam(req.params.id);
+    const category = await getCategoryById(id);
 
     if (!category) {
       res.status(404).json({ message: 'Category not found' });
@@ -376,11 +370,10 @@ export const getCategoryByIdController = async (req: Request, res: Response): Pr
 
 export const updateCategoryController = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const idParam: string = Array.isArray(id) ? (id[0] as string) : (id as string);
+    const id = getStringParam(req.params.id);
     const { name, description } = req.body;
 
-    const updatedCategory = await updateCategory(idParam, { name, description });
+    const updatedCategory = await updateCategory(id, { name, description });
 
     if (!updatedCategory) {
       res.status(404).json({ message: 'Category not found' });
@@ -400,9 +393,8 @@ export const updateCategoryController = async (req: AuthRequest, res: Response):
 
 export const deleteCategoryController = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const idParam: string = Array.isArray(id) ? (id[0] as string) : (id as string);
-    const deleted = await deleteCategory(idParam);
+    const id = getStringParam(req.params.id);
+    const deleted = await deleteCategory(id);
 
     if (!deleted) {
       res.status(404).json({ message: 'Category not found' });
