@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { registerUser, verifyUserEmail, loginUser, getAllUsers, updateUserStatusService, deleteUserService, forgotPasswordService, verifyOtpService, resetPasswordService } from '../services/user.service';
 import User, { IUser } from '../models/user.model';
 import { AuthRequest } from '../types/AuthRequest.types';
+import { getStringParam } from '../utils/params.util';
 
 export const register = async (req: Request, res: Response): Promise<any> => {
   try {
@@ -122,7 +123,7 @@ export const updateUserStatus = async (req: AuthRequest, res: Response): Promise
       return;
     }
 
-    const { userId } = req.params;
+    const userId = getStringParam(req.params.userId);
     const { status } = req.body;
     console.log("Request received:", req.params, req.body);
 
@@ -144,7 +145,7 @@ export const updateUserStatus = async (req: AuthRequest, res: Response): Promise
 
 export const deleteUser = async (req: AuthRequest, res: Response): Promise<any> => {
   try {
-    const { userId } = req.params;
+    const userId = getStringParam(req.params.userId);
 
     if (!req.user || req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Access denied. Only admins can delete users.' });

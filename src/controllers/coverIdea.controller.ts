@@ -8,6 +8,7 @@ import {
 import { IBookRequest } from "../models/coverIdea.model";
 import BookRequestSchema from "../models/coverIdea.model";
 import mongoose from "mongoose";
+import { getStringParam } from "../utils/params.util";
 
 
 /**
@@ -62,7 +63,7 @@ export const getAllBookRequestsController = async (_req: Request, res: Response)
  */
 export const getBookRequestByIdController = async (req: Request, res: Response):Promise<any> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
 
     // Validate if the ID is a proper MongoDB ObjectId
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -87,7 +88,7 @@ export const getBookRequestByIdController = async (req: Request, res: Response):
  */
 export const deleteBookRequestController = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     await deleteBookRequestById(id);
     res.status(200).json({ message: "Book request deleted successfully." });
   } catch (error: any) {

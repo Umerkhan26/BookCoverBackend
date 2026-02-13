@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { createAddOnService, getAddOnsByPageService, getAddOnsByPackageService, getAddOnsByPackageId } from "../services/addOn.service";
+import { getStringParam } from "../utils/params.util";
 
 export const createAddOn = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -37,7 +38,7 @@ export const createAddOn = async (req: Request, res: Response): Promise<void> =>
 
 export const getAddOnsByPage = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { page } = req.params;
+    const page = getStringParam(req.params.page);
 
     if (!page) {
       res.status(400).json({ message: "Page parameter is required" });
@@ -53,7 +54,7 @@ export const getAddOnsByPage = async (req: Request, res: Response): Promise<void
 
 export const getAddOnsByPackage = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { packageId } = req.params; // 🔹 Fetching by packageId
+    const packageId = getStringParam(req.params.packageId); // 🔹 Fetching by packageId
 
     if (!packageId) {
       res.status(400).json({ message: "Package ID parameter is required" });
@@ -73,7 +74,7 @@ export const getAddOnsByPackage = async (req: Request, res: Response): Promise<v
 
 export const getAddOns = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { packageId } = req.params; // Extract packageId from params
+    const packageId = getStringParam(req.params.packageId); // Extract packageId from params
 
     if (!packageId) {
       res.status(400).json({ message: "Package ID is required" });

@@ -16,6 +16,7 @@ import {
   deleteCategory,
 } from '../services/blog.service';
 import { AuthRequest } from '../types/AuthRequest.types';
+import { getStringParam } from '../utils/params.util';
 
 // Create a new blog post
 export const createPost = async (req: AuthRequest, res: Response): Promise<void> => {
@@ -120,7 +121,7 @@ export const getAllPosts = async (req: Request, res: Response): Promise<void> =>
 // Get blog post by ID
 export const getPostById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     const post = await getBlogPostById(id);
 
     if (!post) {
@@ -142,7 +143,7 @@ export const getPostById = async (req: Request, res: Response): Promise<void> =>
 // Get blog post by slug (public endpoint)
 export const getPostBySlug = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { slug } = req.params;
+    const slug = getStringParam(req.params.slug);
     const post = await getBlogPostBySlug(slug);
 
     if (!post) {
@@ -167,7 +168,7 @@ export const getPostBySlug = async (req: Request, res: Response): Promise<void> 
 // Update blog post
 export const updatePost = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     const post = await getBlogPostById(id);
 
     if (!post) {
@@ -215,7 +216,7 @@ export const updatePost = async (req: AuthRequest, res: Response): Promise<void>
 // Update only content blocks (for drag-and-drop)
 export const updatePostContent = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     const { content } = req.body;
 
     if (!content || !Array.isArray(content)) {
@@ -248,7 +249,7 @@ export const updatePostContent = async (req: AuthRequest, res: Response): Promis
 // Delete blog post
 export const deletePost = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     const post = await getBlogPostById(id);
 
     if (!post) {
@@ -278,7 +279,7 @@ export const deletePost = async (req: AuthRequest, res: Response): Promise<void>
 // Publish/Unpublish blog post
 export const publishPost = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     const { status } = req.body;
 
     if (!status || !['draft', 'published', 'archived'].includes(status)) {
@@ -348,7 +349,7 @@ export const getAllCategories = async (req: Request, res: Response): Promise<voi
 
 export const getCategoryByIdController = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     const category = await getCategoryById(id);
 
     if (!category) {
@@ -369,7 +370,7 @@ export const getCategoryByIdController = async (req: Request, res: Response): Pr
 
 export const updateCategoryController = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     const { name, description } = req.body;
 
     const updatedCategory = await updateCategory(id, { name, description });
@@ -392,7 +393,7 @@ export const updateCategoryController = async (req: AuthRequest, res: Response):
 
 export const deleteCategoryController = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = getStringParam(req.params.id);
     const deleted = await deleteCategory(id);
 
     if (!deleted) {
