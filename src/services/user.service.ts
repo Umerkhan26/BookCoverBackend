@@ -211,8 +211,8 @@ export const resetPasswordService = async (email: string, newPassword: string) =
     throw new ErrorHandler(400, 'OTP not verified');
   }
 
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
-  user.password = hashedPassword;
+  // Set password directly - the pre('save') hook will hash it automatically
+  user.password = newPassword;
 
   // clear OTP data
   user.resetPasswordOTP = undefined;
