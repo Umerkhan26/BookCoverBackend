@@ -9,6 +9,12 @@ import { IBookRequest } from "../models/coverIdea.model";
 import BookRequestSchema from "../models/coverIdea.model";
 import mongoose from "mongoose";
 import { getStringParam } from "../utils/params.util";
+import {
+  parsePaginationQuery,
+  buildPaginationMeta,
+  DEFAULT_API_PAGE_LIMIT,
+  MAX_API_PAGE_LIMIT,
+} from "../utils/pagination.util";
 
 
 /**
@@ -47,12 +53,20 @@ export const createBookRequestController = async (req: Request, res: Response) =
 };
 
 /**
- * Get all book requests
+ * Get book requests (paginated)
  */
-export const getAllBookRequestsController = async (_req: Request, res: Response) => {
+export const getAllBookRequestsController = async (req: Request, res: Response) => {
   try {
-    const bookRequests = await getAllBookRequests();
-    res.status(200).json(bookRequests);
+    const { page, limit, skip } = parsePaginationQuery(req, {
+      defaultLimit: DEFAULT_API_PAGE_LIMIT,
+      maxLimit: MAX_API_PAGE_LIMIT,
+    });
+    const { bookRequests, total } = await getAllBookRequests(skip, limit);
+    const meta = buildPaginationMeta(total, page, limit);
+    res.status(200).json({
+      bookRequests,
+      ...meta,
+    });
   } catch (error: any) {
     res.status(500).json({ message: error.message || "Failed to fetch book requests." });
   }

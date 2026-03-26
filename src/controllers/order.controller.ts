@@ -89,6 +89,12 @@ import { createOrder, getAllOrdersService } from "../services/order.service"; //
 import { ErrorResponse, createErrorResponse } from "../utils/errorResponse"; // Optional: Custom error handling
 import { getOrdersByUserIdService } from "../services/order.service"; // Import the service function
 import { getStringParam } from "../utils/params.util";
+import {
+  parsePaginationQuery,
+  buildPaginationMeta,
+  DEFAULT_API_PAGE_LIMIT,
+  MAX_API_PAGE_LIMIT,
+} from "../utils/pagination.util";
 
 /**
  * Handles the creation of a new order.
@@ -204,13 +210,16 @@ export const handleGetOrdersByUserId = async (req: Request, res: Response): Prom
  */
 export const handleGetAllOrders = async (req: Request, res: Response): Promise<void> => {
   try {
-    // Call the service to fetch all orders
-    const orders = await getAllOrdersService();
-
-    // Respond with the fetched orders
+    const { page, limit, skip } = parsePaginationQuery(req, {
+      defaultLimit: DEFAULT_API_PAGE_LIMIT,
+      maxLimit: MAX_API_PAGE_LIMIT,
+    });
+    const { orders, total } = await getAllOrdersService(skip, limit);
+    const meta = buildPaginationMeta(total, page, limit);
     res.status(200).json({
       message: "All orders fetched successfully",
       orders,
+      ...meta,
     });
   } catch (error) {
     // Handle error

@@ -122,10 +122,16 @@ export const loginUser = async (email: string, password: string) => {
 
 
 
-export const getAllUsers = async () => {
+export const getAllUsers = async (skip: number, limit: number) => {
   try {
-    const users = await User.find({}, "-password");
-    return users;
+    const [users, total] = await Promise.all([
+      User.find({}, "-password")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      User.countDocuments({}),
+    ]);
+    return { users, total };
   } catch (error) {
     throw new Error("Error fetching users");
   }

@@ -17,6 +17,7 @@ import {
 } from '../services/blog.service';
 import { AuthRequest } from '../types/AuthRequest.types';
 import { getStringParam } from '../utils/params.util';
+import { withPostPermalink, withPostsPermalink } from '../utils/blogPermalink.util';
 
 // Create a new blog post
 export const createPost = async (req: AuthRequest, res: Response): Promise<void> => {
@@ -49,7 +50,7 @@ export const createPost = async (req: AuthRequest, res: Response): Promise<void>
 
     res.status(201).json({
       message: 'Blog post created successfully',
-      post,
+      post: withPostPermalink(post as any),
     });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({
@@ -110,6 +111,7 @@ export const getAllPosts = async (req: Request, res: Response): Promise<void> =>
     res.status(200).json({
       message: 'Blog posts fetched successfully',
       ...result,
+      posts: withPostsPermalink(result.posts as any[]),
     });
   } catch (error: any) {
     res.status(500).json({
@@ -131,7 +133,7 @@ export const getPostById = async (req: Request, res: Response): Promise<void> =>
 
     res.status(200).json({
       message: 'Blog post fetched successfully',
-      post,
+      post: withPostPermalink(post as any),
     });
   } catch (error: any) {
     res.status(500).json({
@@ -156,7 +158,7 @@ export const getPostBySlug = async (req: Request, res: Response): Promise<void> 
 
     res.status(200).json({
       message: 'Blog post fetched successfully',
-      post,
+      post: withPostPermalink(post as any),
     });
   } catch (error: any) {
     res.status(500).json({
@@ -204,7 +206,7 @@ export const updatePost = async (req: AuthRequest, res: Response): Promise<void>
 
     res.status(200).json({
       message: 'Blog post updated successfully',
-      post: updatedPost,
+      post: withPostPermalink(updatedPost as any),
     });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({
@@ -237,7 +239,7 @@ export const updatePostContent = async (req: AuthRequest, res: Response): Promis
 
     res.status(200).json({
       message: 'Blog post content updated successfully',
-      post: updatedPost,
+      post: withPostPermalink(updatedPost as any),
     });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({
@@ -300,7 +302,7 @@ export const publishPost = async (req: AuthRequest, res: Response): Promise<void
 
     res.status(200).json({
       message: `Blog post ${status === 'published' ? 'published' : 'unpublished'} successfully`,
-      post: updatedPost,
+      post: withPostPermalink(updatedPost as any),
     });
   } catch (error: any) {
     res.status(500).json({

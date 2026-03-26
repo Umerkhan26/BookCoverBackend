@@ -3,6 +3,12 @@ import { registerUser, verifyUserEmail, loginUser, getAllUsers, updateUserStatus
 import User, { IUser } from '../models/user.model';
 import { AuthRequest } from '../types/AuthRequest.types';
 import { getStringParam } from '../utils/params.util';
+import {
+  parsePaginationQuery,
+  buildPaginationMeta,
+  DEFAULT_API_PAGE_LIMIT,
+  MAX_API_PAGE_LIMIT,
+} from '../utils/pagination.util';
 
 export const register = async (req: Request, res: Response): Promise<any> => {
   try {
@@ -107,10 +113,19 @@ export const login = async (req: Request, res: Response) => {
 
 export const getUsers = async (req: Request, res: Response) => {
   try {
-    const users = await getAllUsers();
-    res.status(200).json({ message: "Users fetched successfully", users });
+    const { page, limit, skip } = parsePaginationQuery(req, {
+      defaultLimit: DEFAULT_API_PAGE_LIMIT,
+      maxLimit: MAX_API_PAGE_LIMIT,
+    });
+    const { users, total } = await getAllUsers(skip, limit);
+    const meta = buildPaginationMeta(total, page, limit);
+    res.status(200).json({
+      message: 'Users fetched successfully',
+      users,
+      ...meta,
+    });
   } catch (error: any) {
-    res.status(500).json({ message: error.message || "Failed to fetch users" });
+    res.status(500).json({ message: error.message || 'Failed to fetch users' });
   }
 };
 

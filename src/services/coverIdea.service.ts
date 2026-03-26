@@ -13,11 +13,18 @@ export const createBookRequest = async (data: IBookRequest): Promise<IBookReques
 };
 
 /**
- * Fetches all book requests
+ * Fetches book requests with pagination (newest first by _id).
  */
-export const getAllBookRequests = async (): Promise<IBookRequest[]> => {
+export const getAllBookRequests = async (
+  skip: number,
+  limit: number,
+): Promise<{ bookRequests: IBookRequest[]; total: number }> => {
   try {
-    return await BookRequest.find();
+    const [bookRequests, total] = await Promise.all([
+      BookRequest.find().sort({ _id: -1 }).skip(skip).limit(limit),
+      BookRequest.countDocuments({}),
+    ]);
+    return { bookRequests, total };
   } catch (error) {
     throw new Error("Failed to fetch book requests.");
   }
