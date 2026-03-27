@@ -54,16 +54,14 @@
 //   }
 // };
 
-
-
-
-// new updated 
+// new updated
 import { Package } from "../models/package.model";
 import { AddOn } from "../models/addOn.model";
 import { Order, IOrder } from "../models/order.model";
 import { IAddOn } from "../models/addOn.model";
 import { User, IUser } from "../models/user.model"; // Import User model
 import { createErrorResponse } from "../utils/errorResponse"; // Custom error handling function
+import mongoose from "mongoose";
 
 /**
  * Creates an order and calculates the total price.
@@ -77,11 +75,11 @@ export const createOrder = async (
   userId: string,
   packageId: string,
   addOnIds: string[],
-  orderDetails: any // Include all the extra form fields here
+  orderDetails: any, // Include all the extra form fields here
 ): Promise<IOrder> => {
   try {
     // Verify if the userId exists in the User collection
-    const user = await User.findOne({ userId });  // Match against userId in the User collection
+    const user = await User.findOne({ userId }); // Match against userId in the User collection
     if (!user) {
       throw createErrorResponse("User not found", 404); // Custom error handling for user not found
     }
@@ -108,7 +106,7 @@ export const createOrder = async (
       package: packageId,
       addOns: selectedAddOns.map((a) => a._id),
       totalPrice,
-      status: "Submitted",  // Status passed from frontend or default to "Pending"
+      status: "Submitted", // Status passed from frontend or default to "Pending"
       ...orderDetails,
     });
 
@@ -117,32 +115,38 @@ export const createOrder = async (
     return newOrder;
   } catch (error: any) {
     // Handle errors gracefully
-    throw createErrorResponse(error.message || "Error creating order", error.statusCode || 500);
+    throw createErrorResponse(
+      error.message || "Error creating order",
+      error.statusCode || 500,
+    );
   }
 };
-
 
 /**
  * Fetches all orders for the given userId.
  * @param userId - The ID of the user whose orders we want to fetch.
  * @returns The list of orders for the specified user.
  */
-export const getOrdersByUserIdService = async (userId: string): Promise<IOrder[]> => {
-    try {
-      // Fetch orders associated with the userId
-      const orders = await Order.find({ user: userId }).populate("package").populate("addOns").populate("user");
-  
-      // If no orders are found, throw an error
-      if (!orders || orders.length === 0) {
-        throw  createErrorResponse("No orders found for this user", 404);
-      }
-  
-      return orders;
-    } catch (error) {
-      throw createErrorResponse("Error fetching orders", 500);
-    }
-  };
+export const getOrdersByUserIdService = async (
+  userId: string,
+): Promise<IOrder[]> => {
+  try {
+    // Fetch orders associated with the userId
+    const orders = await Order.find({ user: userId })
+      .populate("package")
+      .populate("addOns")
+      .populate("user");
 
+    // If no orders are found, throw an error
+    if (!orders || orders.length === 0) {
+      throw createErrorResponse("No orders found for this user", 404);
+    }
+
+    return orders;
+  } catch (error) {
+    throw createErrorResponse("Error fetching orders", 500);
+  }
+};
 
 //   /**
 //  * Fetches all orders from the database.
@@ -155,14 +159,14 @@ export const getOrdersByUserIdService = async (userId: string): Promise<IOrder[]
 //         .populate("package") // Populate package details
 //         .populate("user")    // Populate user details
 //         .populate("addOns"); // Populate addOns details
-  
+
 //       // Log the orders to check the populated data
 //       console.log("Orders with populated user:", orders);
-  
+
 //       if (!orders || orders.length === 0) {
 //         throw createErrorResponse("No orders found", 404);
 //       }
-  
+
 //       return orders;
 //     } catch (error) {
 //       throw createErrorResponse("Error fetching all orders", 500);
@@ -197,5 +201,24 @@ export const getAllOrdersService = async (
     return { orders: ordersWithUsers, total };
   } catch (error) {
     throw createErrorResponse("Error fetching all orders", 500);
+  }
+};
+
+export const handleDeleteOrderByIdService = async (
+  id: string,
+): Promise<void> => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw createErrorResponse("Invalid order id", 400);
+    }
+    const result = await Order.findByIdAndDelete(id);
+    if (!result) {
+      throw createErrorResponse("Order not found", 404);
+    }
+  } catch (error: any) {
+    if (error?.statusCode) {
+      throw error;
+    }
+    throw createErrorResponse(error?.message || "Error deleting order", 500);
   }
 };

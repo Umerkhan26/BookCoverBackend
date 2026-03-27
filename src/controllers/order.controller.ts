@@ -78,14 +78,17 @@
 //   }
 // };
 
-
-// UPDATED ONE 
+// UPDATED ONE
 
 import { Request, Response } from "express";
 import { Order, IOrder } from "../models/order.model";
 import { Package } from "../models/package.model";
 import { AddOn, IAddOn } from "../models/addOn.model";
-import { createOrder, getAllOrdersService } from "../services/order.service"; // Import the service function
+import {
+  createOrder,
+  getAllOrdersService,
+  handleDeleteOrderByIdService,
+} from "../services/order.service"; // Import the service function
 import { ErrorResponse, createErrorResponse } from "../utils/errorResponse"; // Optional: Custom error handling
 import { getOrdersByUserIdService } from "../services/order.service"; // Import the service function
 import { getStringParam } from "../utils/params.util";
@@ -101,7 +104,10 @@ import {
  * @param req - The request object.
  * @param res - The response object.
  */
-export const handleCreateOrder = async (req: Request, res: Response): Promise<void> => {
+export const handleCreateOrder = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   try {
     const {
       userId, // Extract userId from the request body
@@ -122,7 +128,7 @@ export const handleCreateOrder = async (req: Request, res: Response): Promise<vo
       shareOnPortfolio,
       paymentMethod,
       status,
-      userContacts,  // New field for user contacts
+      userContacts, // New field for user contacts
     } = req.body;
 
     // Log the received userId for debugging
@@ -130,7 +136,7 @@ export const handleCreateOrder = async (req: Request, res: Response): Promise<vo
 
     // Call the service to create an order
     const newOrder = await createOrder(
-      userId,  // Make sure the correct userId is passed
+      userId, // Make sure the correct userId is passed
       packageId,
       addOnIds,
       {
@@ -150,8 +156,8 @@ export const handleCreateOrder = async (req: Request, res: Response): Promise<vo
         paymentMethod,
         status: "Submitted", // Order status is Pending by default
         paymentStatus: "Unpaid", // Assuming default payment status is Unpaid
-        userContacts,  // Passing the new field
-      }
+        userContacts, // Passing the new field
+      },
     );
 
     // Respond with the created order
@@ -164,24 +170,30 @@ export const handleCreateOrder = async (req: Request, res: Response): Promise<vo
     const customError = error as ErrorResponse;
 
     if (customError && customError.statusCode) {
-      res.status(customError.statusCode).json({ message: customError.message, stack: customError.stack });
+      res
+        .status(customError.statusCode)
+        .json({ message: customError.message, stack: customError.stack });
     } else {
       // Handle unknown errors
       const unknownError = createErrorResponse("Error creating order", 500);
-      res.status(unknownError.statusCode).json({ message: unknownError.message, stack: unknownError.stack });
+      res
+        .status(unknownError.statusCode)
+        .json({ message: unknownError.message, stack: unknownError.stack });
     }
   }
 };
-
 
 /**
  * Handles fetching orders by userId.
  * @param req - The request object.
  * @param res - The response object.
  */
-export const handleGetOrdersByUserId = async (req: Request, res: Response): Promise<void> => {
+export const handleGetOrdersByUserId = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   try {
-    const userId = getStringParam(req.params.userId);  // Get userId from URL params
+    const userId = getStringParam(req.params.userId); // Get userId from URL params
 
     // Call the service to fetch orders for the given userId
     const orders = await getOrdersByUserIdService(userId);
@@ -195,10 +207,14 @@ export const handleGetOrdersByUserId = async (req: Request, res: Response): Prom
     // Handle error
     const customError = error as ErrorResponse;
     if (customError && customError.statusCode) {
-      res.status(customError.statusCode).json({ message: customError.message, stack: customError.stack });
+      res
+        .status(customError.statusCode)
+        .json({ message: customError.message, stack: customError.stack });
     } else {
       const unknownError = createErrorResponse("Error fetching orders", 500);
-      res.status(unknownError.statusCode).json({ message: unknownError.message, stack: unknownError.stack });
+      res
+        .status(unknownError.statusCode)
+        .json({ message: unknownError.message, stack: unknownError.stack });
     }
   }
 };
@@ -208,7 +224,10 @@ export const handleGetOrdersByUserId = async (req: Request, res: Response): Prom
  * @param req - The request object.
  * @param res - The response object.
  */
-export const handleGetAllOrders = async (req: Request, res: Response): Promise<void> => {
+export const handleGetAllOrders = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   try {
     const { page, limit, skip } = parsePaginationQuery(req, {
       defaultLimit: DEFAULT_API_PAGE_LIMIT,
@@ -225,10 +244,37 @@ export const handleGetAllOrders = async (req: Request, res: Response): Promise<v
     // Handle error
     const customError = error as ErrorResponse;
     if (customError && customError.statusCode) {
-      res.status(customError.statusCode).json({ message: customError.message, stack: customError.stack });
+      res
+        .status(customError.statusCode)
+        .json({ message: customError.message, stack: customError.stack });
     } else {
       const unknownError = createErrorResponse("Error fetching orders", 500);
-      res.status(unknownError.statusCode).json({ message: unknownError.message, stack: unknownError.stack });
+      res
+        .status(unknownError.statusCode)
+        .json({ message: unknownError.message, stack: unknownError.stack });
+    }
+  }
+};
+
+export const handleDeleteOrder = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const id = getStringParam(req.params.id);
+    await handleDeleteOrderByIdService(id);
+    res.status(200).json({ message: "Order deleted successfully." });
+  } catch (error) {
+    const customError = error as ErrorResponse;
+    if (customError && customError.statusCode) {
+      res
+        .status(customError.statusCode)
+        .json({ message: customError.message, stack: customError.stack });
+    } else {
+      const unknownError = createErrorResponse("Error deleting order", 500);
+      res
+        .status(unknownError.statusCode)
+        .json({ message: unknownError.message, stack: unknownError.stack });
     }
   }
 };
