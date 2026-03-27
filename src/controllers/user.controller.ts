@@ -2,6 +2,13 @@ import { Request, Response } from 'express';
 import { registerUser, verifyUserEmail, loginUser, getAllUsers, updateUserStatusService, deleteUserService, forgotPasswordService, verifyOtpService, resetPasswordService } from '../services/user.service';
 import User, { IUser } from '../models/user.model';
 import { AuthRequest } from '../types/AuthRequest.types';
+import { getStringParam } from '../utils/params.util';
+import {
+  parsePaginationQuery,
+  buildPaginationMeta,
+  DEFAULT_API_PAGE_LIMIT,
+  MAX_API_PAGE_LIMIT,
+} from '../utils/pagination.util';
 
 export const register = async (req: Request, res: Response): Promise<any> => {
   try {
@@ -106,10 +113,19 @@ export const login = async (req: Request, res: Response) => {
 
 export const getUsers = async (req: Request, res: Response) => {
   try {
-    const users = await getAllUsers();
-    res.status(200).json({ message: "Users fetched successfully", users });
+    const { page, limit, skip } = parsePaginationQuery(req, {
+      defaultLimit: DEFAULT_API_PAGE_LIMIT,
+      maxLimit: MAX_API_PAGE_LIMIT,
+    });
+    const { users, total } = await getAllUsers(skip, limit);
+    const meta = buildPaginationMeta(total, page, limit);
+    res.status(200).json({
+      message: 'Users fetched successfully',
+      users,
+      ...meta,
+    });
   } catch (error: any) {
-    res.status(500).json({ message: error.message || "Failed to fetch users" });
+    res.status(500).json({ message: error.message || 'Failed to fetch users' });
   }
 };
 
@@ -122,7 +138,7 @@ export const updateUserStatus = async (req: AuthRequest, res: Response): Promise
       return;
     }
 
-    const { userId } = req.params;
+    const userId = getStringParam(req.params.userId);
     const { status } = req.body;
     console.log("Request received:", req.params, req.body);
 
@@ -144,7 +160,7 @@ export const updateUserStatus = async (req: AuthRequest, res: Response): Promise
 
 export const deleteUser = async (req: AuthRequest, res: Response): Promise<any> => {
   try {
-    const { userId } = req.params;
+    const userId = getStringParam(req.params.userId);
 
     if (!req.user || req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Access denied. Only admins can delete users.' });

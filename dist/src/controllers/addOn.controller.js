@@ -45,7 +45,8 @@ const getAddOnsByPage = (req, res) => __awaiter(void 0, void 0, void 0, function
             res.status(400).json({ message: "Page parameter is required" });
             return;
         }
-        const addOns = yield (0, addOn_service_1.getAddOnsByPageService)(page);
+        const pageParam = Array.isArray(page) ? page[0] : page;
+        const addOns = yield (0, addOn_service_1.getAddOnsByPageService)(pageParam);
         res.status(200).json({ message: "Add-ons fetched successfully", addOns });
     }
     catch (error) {
@@ -60,7 +61,8 @@ const getAddOnsByPackage = (req, res) => __awaiter(void 0, void 0, void 0, funct
             res.status(400).json({ message: "Package ID parameter is required" });
             return;
         }
-        const addOns = yield (0, addOn_service_1.getAddOnsByPackageService)(packageId);
+        const packageIdParam = Array.isArray(packageId) ? packageId[0] : packageId;
+        const addOns = yield (0, addOn_service_1.getAddOnsByPackageService)(packageIdParam);
         res.status(200).json({ message: "Add-ons fetched successfully", addOns });
     }
     catch (error) {
@@ -75,7 +77,8 @@ const getAddOns = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
             res.status(400).json({ message: "Package ID is required" });
             return;
         }
-        const addOns = yield (0, addOn_service_1.getAddOnsByPackageId)(packageId);
+        const packageIdParam = Array.isArray(packageId) ? packageId[0] : packageId;
+        const addOns = yield (0, addOn_service_1.getAddOnsByPackageId)(packageIdParam);
         if (addOns.length === 0) {
             res.status(404).json({ message: "No add-ons found for this package" });
             return;

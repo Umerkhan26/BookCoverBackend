@@ -62,7 +62,7 @@ import { Package } from "../models/package.model";
 import { AddOn } from "../models/addOn.model";
 import { Order, IOrder } from "../models/order.model";
 import { IAddOn } from "../models/addOn.model";
-import { User } from "../models/user.model"; // Import User model
+import { User, IUser } from "../models/user.model"; // Import User model
 import { createErrorResponse } from "../utils/errorResponse"; // Custom error handling function
 
 /**
@@ -169,32 +169,32 @@ export const getOrdersByUserIdService = async (userId: string): Promise<IOrder[]
 //     }
 //   };
 
-export const getAllOrdersService = async (): Promise<IOrder[]> => {
+export const getAllOrdersService = async (
+  skip: number,
+  limit: number,
+): Promise<{ orders: IOrder[]; total: number }> => {
   try {
-    // Fetch all orders, without populating the user field
-    const orders = await Order.find().populate("package").populate("addOns");
+    const [orders, total] = await Promise.all([
+      Order.find()
+        .populate("package")
+        .populate("addOns")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      Order.countDocuments({}),
+    ]);
 
-    // Manually populate the user data based on userId (which is a string)
     const ordersWithUsers = await Promise.all(
       orders.map(async (order) => {
-        // Manually find the user using the userId (which is a string)
-        const user = await User.findOne({ userId: order.user });  // Use userId as string for query
-
-        // If user is found, add the user details to the order object
+        const user = await User.findOne({ userId: order.user });
         if (user) {
-          order.user = user;  // Assign the full user document to the user field
+          order.user = user as unknown as IUser;
         }
-
         return order;
-      })
+      }),
     );
 
-    // If no orders are found, throw an error
-    if (!ordersWithUsers || ordersWithUsers.length === 0) {
-      throw createErrorResponse("No orders found", 404);
-    }
-
-    return ordersWithUsers; // Returns the orders with full user data populated
+    return { orders: ordersWithUsers, total };
   } catch (error) {
     throw createErrorResponse("Error fetching all orders", 500);
   }
