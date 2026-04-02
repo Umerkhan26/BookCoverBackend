@@ -1,5 +1,5 @@
-import mongoose, { Schema, Document } from 'mongoose';
-import bcrypt from 'bcrypt';
+import mongoose, { Schema, Document } from "mongoose";
+import bcrypt from "bcrypt";
 
 // Define an interface for the User model
 export interface IUser extends Document {
@@ -8,16 +8,16 @@ export interface IUser extends Document {
   lastName: string;
   email: string;
   password: string;
-  role: 'designer' | 'client' | 'admin' | 'seo';
+  role: "designer" | "client" | "admin" | "seo";
   verificationToken?: string;
   verificationTokenExpiry?: Date;
   isVerified: boolean;
   resetPasswordOTP?: string;
-resetPasswordExpiry?: Date;
-otpVerified?: boolean;
+  resetPasswordExpiry?: Date;
+  otpVerified?: boolean;
 
-  isBlocked: boolean; 
-  status: 'active' | 'inactive';  // ✅ Add status field
+  isBlocked: boolean;
+  status: "active" | "inactive"; // ✅ Add status field
 }
 const userSchema: Schema<IUser> = new Schema(
   {
@@ -47,11 +47,11 @@ const userSchema: Schema<IUser> = new Schema(
     role: {
       type: String,
       required: true,
-      enum: ['designer', 'client', 'admin', 'seo'],
+      enum: ["designer", "client", "admin", "seo"],
     },
     verificationToken: {
       type: String,
-      default: '',
+      default: "",
     },
     verificationTokenExpiry: {
       type: Date,
@@ -67,27 +67,26 @@ const userSchema: Schema<IUser> = new Schema(
       default: false,
     },
     resetPasswordOTP: { type: String },
-resetPasswordExpiry: { type: Date },
+    resetPasswordExpiry: { type: Date },
 
     status: {
       type: String,
-      enum: ['active', 'inactive'], // ✅ Define valid status values
-      default: 'active', // ✅ Default status
+      enum: ["active", "inactive"], // ✅ Define valid status values
+      default: "active", // ✅ Default status
     },
   },
   {
     timestamps: true, // Auto-create `createdAt` and `updatedAt`
-  }
+  },
 );
 
-
 // Hash password before saving
-userSchema.pre<IUser>('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre<IUser>("save", async function (next) {
+  if (!this.isModified("password")) return next();
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
 
 // Create and export the User model
-export const User = mongoose.model<IUser>('User', userSchema);
+export const User = mongoose.model<IUser>("User", userSchema);
 export default User;

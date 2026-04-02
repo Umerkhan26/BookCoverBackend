@@ -99,6 +99,48 @@ import {
   MAX_API_PAGE_LIMIT,
 } from "../utils/pagination.util";
 
+/** Normalize yes/no / boolean from portal `<select>` values. */
+const triStateToBool = (v: unknown): boolean | undefined => {
+  if (v === undefined || v === null || v === "") return undefined;
+  if (typeof v === "boolean") return v;
+  if (typeof v === "string") {
+    const s = v.toLowerCase();
+    if (s === "yes" || s === "true") return true;
+    if (s === "no" || s === "false") return false;
+  }
+  return undefined;
+};
+
+/**
+ * Portfolio: yes | no | unknown ("Yes, but only after the book").
+ * Stores consent text for admin and a boolean for simple filtering.
+ */
+const normalizeShareOnPortfolio = (
+  v: unknown,
+): { shareOnPortfolio?: boolean; shareOnPortfolioConsent?: string } => {
+  if (v === undefined || v === null || v === "") return {};
+  if (typeof v === "boolean") {
+    return {
+      shareOnPortfolio: v,
+      shareOnPortfolioConsent: v ? "yes" : "no",
+    };
+  }
+  if (typeof v === "string") {
+    const s = v.toLowerCase();
+    if (s === "yes")
+      return { shareOnPortfolio: true, shareOnPortfolioConsent: "yes" };
+    if (s === "no")
+      return { shareOnPortfolio: false, shareOnPortfolioConsent: "no" };
+    if (s === "unknown") {
+      return {
+        shareOnPortfolio: true,
+        shareOnPortfolioConsent: "after_publication",
+      };
+    }
+  }
+  return {};
+};
+
 /**
  * Handles the creation of a new order.
  * @param req - The request object.
@@ -115,11 +157,15 @@ export const handleCreateOrder = async (
       addOnIds,
       bookTitle,
       bookSubtitle,
+      name,
       authorName,
+      narratorName,
       genre,
       seriesContinuation,
       summary,
       coverStyle,
+      prefferedCoverStyle,
+      likeToSeeOnCover,
       coverMood,
       colorPalette,
       examples,
@@ -127,9 +173,13 @@ export const handleCreateOrder = async (
       firstOrder,
       shareOnPortfolio,
       paymentMethod,
-      status,
       userContacts, // New field for user contacts
     } = req.body;
+
+    const coverStyleResolved =
+      coverStyle || prefferedCoverStyle || undefined;
+    const shareNorm = normalizeShareOnPortfolio(shareOnPortfolio);
+    const firstOrderResolved = triStateToBool(firstOrder) ?? false;
 
     // Log the received userId for debugging
     console.log("Received userId:", userId);
@@ -142,17 +192,21 @@ export const handleCreateOrder = async (
       {
         bookTitle,
         bookSubtitle,
+        name,
         authorName,
+        narratorName,
         genre,
         seriesContinuation,
         summary,
-        coverStyle,
+        coverStyle: coverStyleResolved,
+        prefferedCoverStyle,
+        likeToSeeOnCover,
         coverMood,
         colorPalette,
         examples,
         file,
-        firstOrder,
-        shareOnPortfolio,
+        firstOrder: firstOrderResolved,
+        ...shareNorm,
         paymentMethod,
         status: "Submitted", // Order status is Pending by default
         paymentStatus: "Unpaid", // Assuming default payment status is Unpaid

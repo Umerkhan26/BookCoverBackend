@@ -12,17 +12,26 @@ export interface IOrder extends Document {
   paymentStatus: "Unpaid" | "Paid";
   bookTitle: string;
   bookSubtitle?: string;
+  /** Submitter name from portal order form ("Your name"). */
+  name?: string;
   authorName?: string;
+  narratorName?: string;
   genre: string;
   seriesContinuation?: string;
   summary?: string;
   coverStyle?: string;
+  /** Portal field spelling (preferred cover style). */
+  prefferedCoverStyle?: string;
+  /** Cover content / references text from the form. */
+  likeToSeeOnCover?: string;
   coverMood?: string;
   colorPalette?: string;
   examples?: string;
   file?: string; // file upload
   firstOrder?: boolean;
   shareOnPortfolio?: boolean;
+  /** Portal raw choice: yes | no | after_publication (from form value `unknown`). */
+  shareOnPortfolioConsent?: string;
   paymentMethod: string;
   userContacts?: string[]; // New field for sharing contacts freely
 }
@@ -36,17 +45,22 @@ const OrderSchema = new Schema<IOrder>({
   paymentStatus: { type: String, enum: ["Unpaid", "Paid"], default: "Unpaid" },
   bookTitle: { type: String, required: true },
   bookSubtitle: { type: String },
+  name: { type: String },
   authorName: { type: String },
+  narratorName: { type: String },
   genre: { type: String, required: true },
   seriesContinuation: { type: String },
   summary: { type: String },
   coverStyle: { type: String },
+  prefferedCoverStyle: { type: String },
+  likeToSeeOnCover: { type: String },
   coverMood: { type: String },
   colorPalette: { type: String },
   examples: { type: String },
   file: { type: String },
   firstOrder: { type: Boolean },
   shareOnPortfolio: { type: Boolean },
+  shareOnPortfolioConsent: { type: String },
   paymentMethod: { type: String },
   userContacts: { type: [String], default: [] }, // New field for contacts
 }, { timestamps: true });
